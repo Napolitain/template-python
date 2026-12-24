@@ -31,6 +31,16 @@ The pre-commit hook applies available fixes, including unsafe fixes; review the
 diff and rerun the hook after it changes files. Some suggestions require manual
 changes, and linting does not find every possible standard-library replacement.
 
+## Strict typing
+
+ty has no rule against missing annotations and accepts untyped functions silently, so two
+checks work together:
+
+- Ruff's `ANN` rules require a type for every parameter and return value, in tests and tools
+  too, and refuse `Any` (`ANN401`).
+- `all = "error"` in `[tool.ty.rules]` turns on every ty rule, also those that are off by
+  default. A new ty version can add rules, so expect new findings after an upgrade.
+
 ## Optional Nix shell
 
 Installing the tools directly on NixOS (or another OS) remains supported. The
