@@ -1,6 +1,8 @@
 # template-python
 
 See [AGENTS.md](AGENTS.md) for the working, verification, performance and commit policies.
+Project records: [decisions](docs/decisions.md), [architecture](docs/architecture.html) and
+[security](docs/security.html). GitHub shows the HTML pages as source; open them from a checkout.
 
 Minimal Python template: [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [ty](https://docs.astral.sh/ty/), [pytest](https://pytest.org), hooks via [prek](https://prek.j178.dev).
 
