@@ -17,6 +17,33 @@ prek run -a --hook-stage pre-push    # pre-push hooks
 - pre-commit: `ruff format`, `ruff check --fix` (unsafe fixes on, review the diff), `ty check --fix`
 - pre-push: `ty check`, `pytest` with coverage gate
 
+## Optional Linux permissions
+
+Importing this library leaves the interpreter’s permissions unchanged. An
+application that owns the process can opt in after required imports and before
+starting workers. On x86-64 and AArch64 Linux the example asks Landlock to deny
+new file access, execution and supported network operations. This includes later
+imports that open files.
+
+```python
+from template.security import apply_restrictions
+
+apply_restrictions()
+```
+
+Edit [the policy](src/template/security.py) for the application’s needs or omit
+the call. Use `apply_restrictions(seccomp=True)` to also request a syscall
+filter from the system’s `libseccomp.so.2`. No compiler is needed. Missing
+support leaves the application running. Set `TEMPLATE_SECURITY_DIAGNOSTICS=1`
+for status on stderr. Review [remaining access](docs/security.html#permissions).
+
+Run the Linux checks in fresh interpreters. The second requires libseccomp.
+
+```sh
+uv run --frozen python tests/check_permissions.py
+uv run --frozen python tests/check_permissions.py --seccomp
+```
+
 ## Modern Python and idiomatic code
 
 The template requires Python 3.15+; `.python-version` selects the 3.15 series and

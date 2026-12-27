@@ -17,13 +17,19 @@
             <div class="prose">
                 <h1>Architecture</h1>
                 <p>
-                    How this project is built and how data moves through it. The package is a single
-                    function for now; replace the first diagram as the project grows.
+                    How this project is built and how data moves through it. The package offers an
+                    example function and an explicit Linux startup helper.
                 </p>
                 <p>
                     Reasons for design choices belong in <a href="decisions.md">decisions.md</a>.
                     Refer to them here by ID, for example D-001. Trust boundaries are in
                     <a href="security.html">security.html</a>.
+                </p>
+                <p>
+                    The <a href="security.html#permissions">Linux policy</a> lives in this
+                    checkout (<a href="decisions.md">D-011 through D-014</a>). The host can call
+                    template.security.apply_restrictions. Importing the package has no effect on
+                    process permissions.
                 </p>
             </div>
             <section class="diagram" aria-labelledby="system">
@@ -38,7 +44,7 @@
                                 "column": 1,
                                 "row": 1,
                                 "kind": "external",
-                                "detail": "Whatever imports the package. The starter has no command-line entry point."
+                                "detail": "The application owns the interpreter and decides whether to restrict it. Imports leave permissions unchanged."
                             },
                             {
                                 "id": "core",
@@ -63,6 +69,14 @@
                                 "row": 2,
                                 "kind": "gate",
                                 "detail": "tests/test_template.py: examples and properties."
+                            },
+                            {
+                                "id": "policy",
+                                "label": "Linux permissions",
+                                "column": 3,
+                                "row": 1,
+                                "kind": "gate",
+                                "detail": "src/template/security.py defines the startup policy. Landlock is the default layer and seccomp is optional."
                             }
                         ],
                         "groups": [
@@ -75,7 +89,7 @@
                             {
                                 "id": "full",
                                 "label": "Full flow",
-                                "include": ["use", "test"]
+                                "include": ["use", "test", "linux"]
                             },
                             {
                                 "id": "use",
@@ -106,6 +120,22 @@
                                         "from": "test",
                                         "to": "core",
                                         "text": "Calls the function with fixed and generated values and checks each result."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "linux",
+                                "label": "Optional Linux startup",
+                                "steps": [
+                                    {
+                                        "from": "caller",
+                                        "to": "policy",
+                                        "text": "After imports, the host calls template.security.apply_restrictions before starting workers."
+                                    },
+                                    {
+                                        "from": "policy",
+                                        "to": "caller",
+                                        "text": "The helper uses ctypes to request Landlock. Only a caller that passes seccomp=True also requests a syscall filter."
                                     }
                                 ]
                             }

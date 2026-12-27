@@ -21,3 +21,9 @@ jobs:
             # Includes pytest with the coverage gate.
             - name: Hooks (pre-push)
               run: prek run --show-diff-on-failure --all-files --hook-stage pre-push
+
+            - name: Check Linux permissions in fresh interpreters
+              run: |
+                  uv run --frozen python tests/check_permissions.py
+                  sudo apt-get update && sudo apt-get install -y libseccomp2
+                  uv run --frozen python tests/check_permissions.py --seccomp
